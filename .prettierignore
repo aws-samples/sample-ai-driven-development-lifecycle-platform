@@ -1,0 +1,12 @@
+**/cdk.out
+cdk/bin/*.d.ts
+cdk/bin/*.js
+cdk/lib/*.d.ts
+cdk/lib/*.js
+cdk/test/*.js
+static/workshop-stack.json
+dist
+code
+*.ja-JP.md
+*.ko-KR.md
+assetsSrc/*
