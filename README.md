@@ -72,7 +72,13 @@ See [`code/docs/ARCHITECTURE.md`](code/docs/ARCHITECTURE.md) for full architectu
    yarn install
    ```
 
-3. **Bootstrap CDK in your AWS account** (first time only)
+3. **Create bucket** (first time only)
+
+  ```bash
+  bash scripts/create-bucket.sh
+  ```
+
+4. **Bootstrap CDK in your AWS account** (first time only)
 
    ```bash
    cd cdk
@@ -80,7 +86,7 @@ See [`code/docs/ARCHITECTURE.md`](code/docs/ARCHITECTURE.md) for full architectu
    cd ..
    ```
 
-4. **Deploy the stack**
+5. **Deploy the stack**
 
    ```bash
    yarn deploy-infrastructure
@@ -99,7 +105,7 @@ See [`code/docs/ARCHITECTURE.md`](code/docs/ARCHITECTURE.md) for full architectu
 
    Omit `-c ideUrl=...` (or use the default `yarn deploy-infrastructure`) to hide the button.
 
-5. **Grab the outputs**
+6. **Grab the outputs**
 
    When deployment completes, the stack prints:
 

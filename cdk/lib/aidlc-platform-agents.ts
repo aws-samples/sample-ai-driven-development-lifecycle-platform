@@ -999,9 +999,23 @@ export class AIDLCPlatformAgents extends Construct {
           "xray:GetIndexingRules",
           "logs:PutResourcePolicy",
           "logs:DeleteResourcePolicy",
+          "logs:DescribeResourcePolicies",
           "application-signals:StartDiscovery",
         ],
         resources: ["*"],
+      }),
+    );
+    txnSearchFn.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: [
+          "logs:CreateLogGroup",
+          "logs:CreateLogStream",
+          "logs:PutRetentionPolicy",
+        ],
+        resources: [
+          `arn:aws:logs:${region}:${account}:log-group:aws/spans:*`,
+          `arn:aws:logs:${region}:${account}:log-group:/aws/application-signals/data:*`,
+        ],
       }),
     );
 
