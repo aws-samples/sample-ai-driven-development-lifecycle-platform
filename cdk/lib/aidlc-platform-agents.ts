@@ -1004,6 +1004,16 @@ export class AIDLCPlatformAgents extends Construct {
         resources: ["*"],
       }),
     );
+    // xray:UpdateTraceSegmentDestination manages retention on the
+    // aws/spans log group internally, which requires this grant.
+    txnSearchFn.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ["logs:PutRetentionPolicy"],
+        resources: [
+          `arn:aws:logs:${region}:${account}:log-group:aws/spans:*`,
+        ],
+      }),
+    );
 
     const txnSearchProvider = new cr.Provider(this, "TxnSearchProvider", {
       onEventHandler: txnSearchFn,
