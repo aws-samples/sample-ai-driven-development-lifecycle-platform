@@ -16,9 +16,13 @@ def _clear_prefix(s3, bucket, prefix):
         s3.delete_objects(Bucket=bucket, Delete={"Objects": delete_keys})
 
 
-def _deploy_zip(s3, source_bucket, source_key, dest_bucket, dest_prefix):
+def _deploy_zip(s3, source_bucket, source_owner, source_key, dest_bucket, dest_prefix):
     """Download a zip from S3 and extract its contents to the destination."""
-    response = s3.get_object(Bucket=source_bucket, Key=source_key)
+    # ExpectedBucketOwner makes S3 reject the read if another account owns
+    # a bucket with this name.
+    response = s3.get_object(
+        Bucket=source_bucket, Key=source_key, ExpectedBucketOwner=source_owner
+    )
     zip_bytes = response["Body"].read()
 
     with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
@@ -45,6 +49,7 @@ def handler(event, context):
         props = event.get("ResourceProperties", {})
 
         source_bucket = props.get("SourceBucket", "")
+        source_owner = props.get("SourceBucketOwner", "")
         source_key = props.get("SourceKey", "")
         dest_bucket = props.get("DestBucket", "")
         dest_prefix = props.get("DestPrefix", "web")
@@ -55,10 +60,15 @@ def handler(event, context):
             cfnresponse.send(event, context, cfnresponse.SUCCESS, {})
             return
 
+        if not source_owner:
+            raise ValueError("SourceBucketOwner is required")
+
         if request_type == "Update":
             _clear_prefix(s3, dest_bucket, dest_prefix)
 
-        _deploy_zip(s3, source_bucket, source_key, dest_bucket, dest_prefix)
+        _deploy_zip(
+            s3, source_bucket, source_owner, source_key, dest_bucket, dest_prefix
+        )
 
         cfnresponse.send(event, context, cfnresponse.SUCCESS, {
             "Status": "DEPLOYED",
