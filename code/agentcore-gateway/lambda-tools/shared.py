@@ -8,6 +8,9 @@ if not BUCKET_NAME:
     raise RuntimeError("BUCKET_NAME environment variable is required")
 
 ARTIFACTS_BUCKET = os.environ.get("ARTIFACTS_BUCKET")
+# Account that must own ARTIFACTS_BUCKET. Its name is predictable, so reads
+# pass ExpectedBucketOwner to make S3 reject a bucket owned by anyone else.
+ARTIFACTS_BUCKET_OWNER = os.environ.get("ARTIFACTS_BUCKET_OWNER")
 REQUIREMENTS_FOLDER = os.environ.get("REQUIREMENTS_FOLDER", "assets/")
 
 s3_client = boto3.client("s3")

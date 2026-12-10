@@ -10,8 +10,10 @@ const assetsBucketName = app.node.tryGetContext("assetsBucketName");
 
 if (!assetsBucketName) {
   throw new Error(
-    "Missing CDK context 'assetsBucketName'. Run via 'yarn deploy-infrastructure' " +
-      "or pass '-c assetsBucketName=<bucket>' after running scripts/package-assets.sh.",
+    "Missing CDK context 'assetsBucketName'. Deploy with 'yarn deploy-infrastructure' " +
+      "(extra CDK options go after it, e.g. 'yarn deploy-infrastructure -c ideUrl=...'). " +
+      "It runs scripts/package-assets.sh, which checks that this account owns the " +
+      "assets bucket before uploading to it.",
   );
 }
 

@@ -35,7 +35,9 @@ export class AIDLCPlatformBuild extends Construct {
     const imageTag = getDockerImageTag();
     this.imageTag = imageTag;
 
-    // Create CodeBuild role
+    // Create CodeBuild role. The builds only read their source zips from the
+    // assets bucket, so S3 access is limited to that bucket. grantRead also
+    // denies access if another account owns a bucket with that name.
     const codeBuildRole = new iam.Role(this, "CodeBuildRole", {
       assumedBy: new iam.ServicePrincipal("codebuild.amazonaws.com"),
       managedPolicies: [
@@ -43,9 +45,9 @@ export class AIDLCPlatformBuild extends Construct {
           "AmazonEC2ContainerRegistryPowerUser",
         ),
         iam.ManagedPolicy.fromAwsManagedPolicyName("CloudWatchLogsFullAccess"),
-        iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonS3FullAccess"),
       ],
     });
+    props.assetsBucket.grantRead(codeBuildRole);
 
     /**
      * BUILD OF AWS AGENT

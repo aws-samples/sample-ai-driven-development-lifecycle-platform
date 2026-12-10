@@ -96,6 +96,7 @@ export class AIDLCPlatformAgents extends Construct {
         BUCKET_NAME: this.projectBucket.bucketName,
         REQUIREMENTS_FOLDER: props.assetsBucket.getS3Key("project-context"),
         ARTIFACTS_BUCKET: props.assetsBucket.bucket.bucketName,
+        ARTIFACTS_BUCKET_OWNER: props.assetsBucket.ownerAccount,
         FORCE_REDEPLOY: getForceRedeployTimestamp(),
       },
     });
@@ -143,7 +144,7 @@ export class AIDLCPlatformAgents extends Construct {
       }),
     );
 
-    props.assetsBucket.bucket.grantRead(this.toolsLambda);
+    props.assetsBucket.grantRead(this.toolsLambda);
 
     // -------------------------------------------------------
     // System Prompt S3 Prefix

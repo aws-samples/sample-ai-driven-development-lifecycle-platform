@@ -88,16 +88,15 @@ See [`code/docs/ARCHITECTURE.md`](code/docs/ARCHITECTURE.md) for full architectu
 
    This packages all assets (agent container source, UI build, Lambda zips), uploads them to an S3 assets bucket (`aidlc-assets-<account>-<region>`), and deploys the `AIDLCPlatformWorkshop` CloudFormation stack. Full deployment typically takes 15–20 minutes (the CodeBuild job for the ARM64 agent container is the long pole).
 
-   **Optional: link an external IDE.** If you want the UI to display an "Open IDE" button (pointing to VSCode Server, Cloud9, or any URL), pass it via CDK context:
+   **Optional: link an external IDE.** If you want the UI to display an "Open IDE" button (pointing to VSCode Server, Cloud9, or any URL), pass it via CDK context. Arguments after `yarn deploy-infrastructure` are passed to `cdk deploy`:
 
    ```bash
-   yarn workspace cdk cdk deploy \
-     --require-approval never \
-     -c assetsBucketName=aidlc-assets-<account>-<region> \
-     -c ideUrl=https://your-ide.example.com
+   yarn deploy-infrastructure -c ideUrl=https://your-ide.example.com
    ```
 
-   Omit `-c ideUrl=...` (or use the default `yarn deploy-infrastructure`) to hide the button.
+   Omit `-c ideUrl=...` to hide the button.
+
+   Always deploy through `yarn deploy-infrastructure` rather than calling `cdk deploy` directly. The packaging step checks that your account owns the assets bucket before uploading to it.
 
 5. **Grab the outputs**
 
@@ -114,7 +113,7 @@ See [`code/docs/ARCHITECTURE.md`](code/docs/ARCHITECTURE.md) for full architectu
 yarn delete-infrastructure
 ```
 
-> The assets bucket (`aidlc-assets-<account>-<region>`) is created outside the stack, so `cdk destroy` will not remove it. Delete it manually if you no longer need the packaged zips.
+> The assets bucket (`aidlc-assets-<account>-<region>`) is created outside the stack, so `cdk destroy` will not remove it. If you no longer need the packaged zips, delete it manually, but only after the `AIDLCPlatformWorkshop` stack has been deleted. The running stack still reads from this bucket.
 
 ---
 

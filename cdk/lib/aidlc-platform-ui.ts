@@ -184,7 +184,7 @@ export class AIDLCPlatformUI extends Construct {
 
     // Grant read on assets bucket; read+write+delete on web bucket
     // (the Update handler clears the /web prefix before re-extracting)
-    props.assetsBucket.bucket.grantRead(unzipFn);
+    props.assetsBucket.grantRead(unzipFn);
     webBucket.grantReadWrite(unzipFn);
     webBucket.grantDelete(unzipFn);
 
@@ -196,6 +196,7 @@ export class AIDLCPlatformUI extends Construct {
       serviceToken: unzipProvider.serviceToken,
       properties: {
         SourceBucket: props.assetsBucket.bucket.bucketName,
+        SourceBucketOwner: props.assetsBucket.ownerAccount,
         SourceKey: props.assetsBucket.getS3Key("ui-frontend.zip"),
         DestBucket: webBucket.bucketName,
         DestPrefix: "web",
